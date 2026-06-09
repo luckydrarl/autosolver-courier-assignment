@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>外卖配送任务分配求解器</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --text: #172033;
+      --muted: #5f6b7c;
+      --line: #d9e0ea;
+      --panel: #ffffff;
+      --blue: #255fba;
+      --green: #117a57;
+      --red: #a23a45;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+    .page {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 38px 20px 60px;
+    }
+    header {
+      padding-bottom: 22px;
+      border-bottom: 1px solid var(--line);
+    }
+    h1 {
+      margin: 0 0 12px;
+      font-size: 34px;
+      line-height: 1.2;
+      letter-spacing: 0;
+    }
+    h2 {
+      margin: 0 0 12px;
+      font-size: 22px;
+      line-height: 1.3;
+      letter-spacing: 0;
+    }
+    p { margin: 0 0 10px; color: var(--muted); }
+    a { color: var(--blue); text-decoration: underline; }
+    .block {
+      margin-top: 22px;
+      padding: 20px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+    }
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 18px;
+    }
+    .item {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 16px;
+    }
+    .num {
+      display: block;
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--blue);
+      line-height: 1.15;
+    }
+    .caption {
+      display: block;
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--panel);
+      border: 1px solid var(--line);
+    }
+    th, td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: #edf2f8;
+      color: #3d4b5f;
+      font-weight: 700;
+    }
+    tr:last-child td { border-bottom: none; }
+    code, pre {
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 14px;
+    }
+    pre {
+      margin: 10px 0 0;
+      padding: 12px;
+      overflow: auto;
+      background: #f1f4f8;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+    }
+    ul { margin: 0; padding-left: 20px; color: var(--muted); }
+    li + li { margin-top: 4px; }
+    .linkbox {
+      word-break: break-all;
+      padding: 12px;
+      background: #f1f4f8;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      color: var(--text);
+    }
+    .ok { color: var(--green); font-weight: 700; }
+    .note { font-size: 14px; }
+    footer {
+      margin-top: 28px;
+      color: var(--muted);
+      font-size: 14px;
+      text-align: center;
+    }
+    @media (max-width: 760px) {
+      .summary { grid-template-columns: 1fr; }
+      h1 { font-size: 28px; }
+      th, td { font-size: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <h1>外卖配送任务分配求解器</h1>
+      <p>
+        本项目提交一个可直接在官方环境运行的 <code>solver.py</code>。入口函数为
+        <code>solve(input_text: str) -&gt; list</code>，用于在给定候选配送任务、骑手、分数和接单概率后，输出合法的任务分配方案。
+      </p>
+    </header>
+
+    <section class="summary" aria-label="评测摘要">
+      <div class="item">
+        <span class="num">10 / 10</span>
+        <span class="caption">官方算例完成数</span>
+      </div>
+      <div class="item">
+        <span class="num">727.74</span>
+        <span class="caption">当前最好平均惩罚分数记录</span>
+      </div>
+      <div class="item">
+        <span class="num">&lt; 10 秒</span>
+        <span class="caption">单算例运行限制</span>
+      </div>
+    </section>
+
+    <section class="block">
+      <h2>源码链接</h2>
+      <p>如果页面中的超链接受浏览器限制，可以直接复制下面的地址打开。</p>
+      <div class="linkbox">https://paste.rs/FO3Q4</div>
+      <p class="note">
+        直接打开：
+        <a href="https://paste.rs/FO3Q4" target="_top" rel="noopener">https://paste.rs/FO3Q4</a>
+      </p>
+    </section>
+
+    <section class="block">
+      <h2>输出格式</h2>
+      <p>官方评测会导入 <code>solve</code> 函数。返回值格式如下：</p>
+      <pre><code>[(task_id_list_str, [courier_id, ...]), ...]</code></pre>
+    </section>
+
+    <section class="block">
+      <h2>方法概述</h2>
+      <ul>
+        <li>解析 TSV 输入，去除重复候选，使用位掩码检查任务覆盖和冲突。</li>
+        <li>生成多组候选分区：基础贪心、按期望成本排序、合单收益排序、匹配分区和动态贪心。</li>
+        <li>对每个分区分配主骑手，再把剩余骑手作为备选分配给收益最大的任务组。</li>
+        <li>使用搬移、两两交换、三环交换和固定种子退火做局部改进。</li>
+        <li>针对 large、低意愿、骑手稀缺等分布使用不同的选择准则。</li>
+      </ul>
+    </section>
+
+    <section class="block">
+      <h2>最近一次稳定评测记录</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>算例</th>
+            <th>完成情况</th>
+            <th>惩罚分数</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>high_noise_seed601</td><td class="ok">30/30</td><td>约 499</td></tr>
+          <tr><td>large_seed301</td><td class="ok">40/40</td><td>约 672</td></tr>
+          <tr><td>large_seed302</td><td class="ok">40/40</td><td>约 637</td></tr>
+          <tr><td>low_willingness_seed501</td><td class="ok">30/30</td><td>约 1806</td></tr>
+          <tr><td>medium_seed201 / 202 / 203</td><td class="ok">30/30</td><td>约 498 / 528 / 505</td></tr>
+          <tr><td>scarce_couriers_seed401</td><td class="ok">40/40</td><td>约 1679</td></tr>
+          <tr><td>small_seed100 / tiny_seed42</td><td class="ok">全部完成</td><td>约 302 / 152</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="block">
+      <h2>团队分工</h2>
+      <p>独立完成算法设计、数据解析、启发式搜索、评估函数、局部优化、线上调参和最终提交验证。</p>
+    </section>
+
+    <footer>
+      外卖配送任务分配求解器说明页
+    </footer>
+  </div>
+</body>
+</html>
